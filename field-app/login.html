@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis - Login</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="https://unpkg.com/dexie@latest/dist/dexie.js"></script>
+</head>
+<body>
+  <div class="login-container">
+    <h1>🚨 Project Aegis</h1>
+    <p>Field Responder Authentication</p>
+
+    <form id="loginForm">
+      <label>Full Name</label>
+      <input type="text" id="name" placeholder="John Doe" required>
+
+      <label>NIC Number (ID)</label>
+      <input type="text" id="nic" placeholder="National Identity Card" required>
+
+      <button type="submit">Login / Register</button>
+    </form>
+
+    <p id="loginStatus"></p>
+  </div>
+
+  <script type="module" src="./js/db.js"></script>
+  <script>
+    (async () => {
+      const session = await db.auth_session.get(1);
+      if (session && session.expiresAt > Date.now()) {
+        window.location.href = 'index.html';
+      }
+    })();
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const nic = document.getElementById('nic').value.trim();
+      const statusEl = document.getElementById('loginStatus');
+
+      if (!nic || nic.length < 5) {
+        statusEl.textContent = '❌ Invalid NIC';
+        statusEl.style.color = '#f87171';
+        return;
+      }
+
+      statusEl.textContent = 'Verifying...';
+      statusEl.style.color = 'var(--text-muted)';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, nic })
+        });
+
+        let data = {};
+        if (response.headers.get('content-length') && parseInt(response.headers.get('content-length')) > 0) {
+          try { data = await response.json(); } catch(e) { console.warn(e); }
+        }
+
+        if (!response.ok) throw new Error(data.error || 'Login failed');
+
+        await db.auth_session.put({
+          id: 1,
+          userId: data.userId,
+          email: data.email,
+          name: data.name,
+          nic: data.nic,
+          token: data.token,
+          loginTime: new Date().toISOString(),
+          expiresAt: Date.now() + 30*24*60*60*1000
+        });
+
+        statusEl.textContent = '✅ Authenticated!';
+        statusEl.style.color = '#4ade80';
+        setTimeout(() => window.location.href = 'index.html', 1000);
+
+      } catch (err) {
+        statusEl.textContent = `❌ ${err.message}`;
+        statusEl.style.color = '#f87171';
+      }
+    });
+  </script>
+</body>
+</html>

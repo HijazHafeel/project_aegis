@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Incident Reporter</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body>
+
+    <div id="loginScreen" class="screen">
+        <div class="login-container">
+            <div class="logo-container">
+                <span class="material-icons-round logo-icon">security</span>
+            </div>
+            <h1 id="login-title">Sign In to Report Incidents</h1>
+            <div class="message error hidden" id="login-error-message"></div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="name">Name <span class="required">*</span></label>
+                    <input type="text" id="name" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="nic">NIC/ID Number <span class="required">*</span></label>
+                    <input type="text" id="nic" required placeholder="National ID or Employee ID">
+                </div>
+                <button type="submit" class="btn btn-primary" id="login-btn">
+                    <span class="material-icons-round btn-icon">login</span>
+                    Log In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainScreen" class="screen hidden">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <span class="material-icons-round header-icon">crisis_alert</span>
+                    <h2>Incident Reporter</h2>
+                    <span class="user-name" id="userNameDisplay"></span>
+                </div>
+                <div class="header-right">
+                    <div class="status-badge" id="networkStatusBadge">
+                        <span class="material-icons-round status-icon" id="networkStatusIcon">cloud_off</span>
+                        <span id="networkStatusText">Offline</span>
+                    </div>
+                    <button class="btn btn-text" id="logoutBtn">Log Out</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="pending-alert hidden" id="pendingAlert">
+                <div class="pending-info">
+                    <span class="material-icons-round pending-icon">sync</span>
+                    <span id="pendingCountText">0 reports pending sync.</span>
+                </div>
+                <button class="btn btn-text" id="syncNowBtn">Sync Now</button>
+            </div>
+
+            <div class="card">
+                <h3>Submit New Incident</h3>
+                <form id="report-form">
+                    <div class="form-group">
+                        <label for="incidentType">Incident Type <span class="required">*</span></label>
+                        <input type="text" id="incidentType" required placeholder="e.g., Road Closure, Flooding, Emergency">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="severity">Severity Level (1-5)</label>
+                        <div class="severity-control">
+                            <input type="range" id="severity" min="1" max="5" value="3">
+                            <div class="severity-badge" id="severityBadge">Medium</div>
+                        </div>
+                        <div class="severity-labels">
+                            <span>1 - Critical</span>
+                            <span>5 - Very Low</span>
+                        </div>
+                    </div>
+
+                    <div class="gps-info">
+                        <span class="material-icons-round gps-icon">location_on</span>
+                        <span id="gpsStatusText">Location: Fetching...</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photoFile">Attach Photo (Optional)</label>
+                        <input type="file" id="photoFile" accept="image/*">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span class="material-icons-round btn-icon">send</span>
+                        Submit Report
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Recent Local Reports</h3>
+                <div id="reportsList">
+                    <p class="noReportsText">No reports saved locally yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+    
+    <script type="module" src="./js/firebase-setup.js"></script>
+    <script type="module" src="./js/db.js"></script>
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>
